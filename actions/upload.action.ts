@@ -1,5 +1,6 @@
 "use server";
 
+import { requireAdmin } from "@/lib/auth";
 import { supabaseAdmin, IMAGES_BUCKET } from "@/lib/supabase";
 
 export interface UploadResult {
@@ -9,6 +10,8 @@ export interface UploadResult {
 }
 
 export async function uploadImage(formData: FormData): Promise<UploadResult> {
+  await requireAdmin();
+
   try {
     const file = formData.get("file") as File;
 
@@ -74,6 +77,8 @@ export async function uploadImage(formData: FormData): Promise<UploadResult> {
 export async function deleteImage(
   url: string,
 ): Promise<{ success: boolean; error?: string }> {
+  await requireAdmin();
+
   try {
     // Extract filename from URL
     const urlParts = url.split("/");

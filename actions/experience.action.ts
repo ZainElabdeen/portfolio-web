@@ -1,9 +1,11 @@
 "use server";
 
+import { requireAdmin } from "@/lib/auth";
 import prisma from "@/prisma/client";
 import { experienceSchema, TExperience } from "@/lib/validation";
 import { revalidatePath } from "next/cache";
 
+// The public homepage calls this signed out, so it has no admin check.
 export const getExperiences = async () => {
   try {
     const experiences = await prisma.experience.findMany({
@@ -17,6 +19,8 @@ export const getExperiences = async () => {
 };
 
 export const createExperience = async (data: TExperience) => {
+  await requireAdmin();
+
   const parsed = experienceSchema.safeParse(data);
   if (!parsed.success) {
     return { success: false, error: parsed.error.message };
@@ -49,6 +53,8 @@ export const createExperience = async (data: TExperience) => {
 };
 
 export const updateExperience = async (id: string, data: TExperience) => {
+  await requireAdmin();
+
   const parsed = experienceSchema.safeParse(data);
   if (!parsed.success) {
     return { success: false, error: parsed.error.message };
@@ -82,6 +88,8 @@ export const updateExperience = async (id: string, data: TExperience) => {
 };
 
 export const deleteExperience = async (id: string) => {
+  await requireAdmin();
+
   try {
     await prisma.experience.delete({ where: { id } });
     revalidatePath("/");

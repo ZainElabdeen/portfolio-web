@@ -1,3 +1,4 @@
+import { denyUnlessAdmin } from "@/lib/auth";
 import { NextRequest, NextResponse } from "next/server";
 
 import { experienceSchema } from "@/lib/validation";
@@ -7,6 +8,9 @@ export async function GET(
   _request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const denied = await denyUnlessAdmin();
+  if (denied) return denied;
+
   const { id } = await params;
   const experience = await prisma.experience.findUnique({ where: { id } });
   if (!experience)
@@ -18,6 +22,9 @@ export async function PUT(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const denied = await denyUnlessAdmin();
+  if (denied) return denied;
+
   try {
     const { id } = await params;
     const body = await request.json();
@@ -39,6 +46,9 @@ export async function DELETE(
   _request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const denied = await denyUnlessAdmin();
+  if (denied) return denied;
+
   const { id } = await params;
   await prisma.experience.delete({ where: { id } });
   return NextResponse.json({ message: "Deleted successfully" });

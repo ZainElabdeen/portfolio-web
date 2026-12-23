@@ -1,8 +1,12 @@
+import { denyUnlessAdmin } from "@/lib/auth";
 import { NextRequest, NextResponse } from "next/server";
 import { skillsArraySchema } from "@/lib/validation";
 import prisma from "@/prisma/client";
 
 export async function GET() {
+  const denied = await denyUnlessAdmin();
+  if (denied) return denied;
+
   try {
     const skills = await prisma.skill.findMany({ 
       orderBy: { order: "asc" } 
@@ -18,6 +22,9 @@ export async function GET() {
 }
 
 export async function POST(request: NextRequest) {
+  const denied = await denyUnlessAdmin();
+  if (denied) return denied;
+
   try {
     const body = await request.json();
 

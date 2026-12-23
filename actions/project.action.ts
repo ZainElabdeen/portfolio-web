@@ -1,11 +1,13 @@
 "use server";
 
+import { requireAdmin } from "@/lib/auth";
 import prisma from "@/prisma/client";
 import { revalidatePath } from "next/cache";
 import { projectSchema, TProject } from "@/lib/validation";
 
 type ActionResult = { success: true } | { success: false; error: string };
 
+// The public homepage calls this signed out, so it has no admin check.
 export const getProjects = async () => {
   try {
     const projects = await prisma.project.findMany({
@@ -19,6 +21,8 @@ export const getProjects = async () => {
 };
 
 export const createProject = async (data: TProject): Promise<ActionResult> => {
+  await requireAdmin();
+
   const parsed = projectSchema.safeParse(data);
   if (!parsed.success) {
     return { success: false, error: parsed.error.message };
@@ -50,6 +54,8 @@ export const updateProject = async (
   id: string,
   data: TProject
 ): Promise<ActionResult> => {
+  await requireAdmin();
+
   const parsed = projectSchema.safeParse(data);
   if (!parsed.success) {
     return { success: false, error: parsed.error.message };
@@ -79,6 +85,8 @@ export const updateProject = async (
 };
 
 export const deleteProject = async (id: string): Promise<ActionResult> => {
+  await requireAdmin();
+
   try {
     await prisma.project.delete({
       where: { id },

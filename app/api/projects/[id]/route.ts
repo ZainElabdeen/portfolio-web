@@ -1,3 +1,4 @@
+import { denyUnlessAdmin } from "@/lib/auth";
 import { NextRequest, NextResponse } from "next/server";
 
 import { ObjectIdSchema, projectSchema } from "@/lib/validation";
@@ -7,6 +8,9 @@ export async function GET(
   _request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const denied = await denyUnlessAdmin();
+  if (denied) return denied;
+
   const { id } = await params;
   const validId = ObjectIdSchema.safeParse(id);
   if (!validId.success) {
@@ -26,6 +30,9 @@ export async function PUT(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const denied = await denyUnlessAdmin();
+  if (denied) return denied;
+
   try {
     const { id } = await params;
     const validId = ObjectIdSchema.safeParse(id);
@@ -55,6 +62,9 @@ export async function DELETE(
   _request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const denied = await denyUnlessAdmin();
+  if (denied) return denied;
+
   const { id } = await params;
   const validId = ObjectIdSchema.safeParse(id);
   if (!validId.success) {

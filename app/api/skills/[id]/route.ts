@@ -1,3 +1,4 @@
+import { denyUnlessAdmin } from "@/lib/auth";
 import { NextRequest, NextResponse } from "next/server";
 
 import { skillSchema } from "@/lib/validation";
@@ -7,6 +8,9 @@ export async function GET(
   _request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const denied = await denyUnlessAdmin();
+  if (denied) return denied;
+
   const { id } = await params;
   const skill = await prisma.skill.findUnique({ where: { id } });
   if (!skill) return NextResponse.json({ error: "Not Found" }, { status: 404 });
@@ -17,6 +21,9 @@ export async function PUT(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const denied = await denyUnlessAdmin();
+  if (denied) return denied;
+
   try {
     const { id } = await params;
     const body = await request.json();
@@ -38,6 +45,9 @@ export async function DELETE(
   _request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const denied = await denyUnlessAdmin();
+  if (denied) return denied;
+
   const { id } = await params;
   await prisma.skill.delete({ where: { id } });
   return NextResponse.json({ message: "Deleted successfully" });

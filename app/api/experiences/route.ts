@@ -1,8 +1,12 @@
+import { denyUnlessAdmin } from "@/lib/auth";
 import { experienceSchema } from "@/lib/validation";
 import prisma from "@/prisma/client";
 import { NextRequest, NextResponse } from "next/server";
 
 export async function GET() {
+  const denied = await denyUnlessAdmin();
+  if (denied) return denied;
+
   try {
     const experiences = await prisma.experience.findMany({
       orderBy: { startDate: "desc" },
@@ -18,6 +22,9 @@ export async function GET() {
 }
 
 export async function POST(request: NextRequest) {
+  const denied = await denyUnlessAdmin();
+  if (denied) return denied;
+
   try {
     const body = await request.json();
     const data = experienceSchema.parse(body);
