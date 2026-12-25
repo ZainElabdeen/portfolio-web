@@ -164,7 +164,7 @@ export function RichTextEditor({
         <Select
           value={currentFontSize}
           onValueChange={(value) => {
-            (editor.commands as any).setFontSize(value);
+            editor.commands.setFontSize(value);
           }}
           disabled={disabled}
         >

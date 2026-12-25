@@ -1,9 +1,12 @@
+import { requireAdmin } from "@/lib/auth";
 import Link from "next/link";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Briefcase, FolderKanban, Wrench, FileText } from "lucide-react";
 import prisma from "@/prisma/client";
 
 export default async function Page() {
+  await requireAdmin();
+
   const [projectsCount, experiencesCount, skillsCount] = await Promise.all([
     prisma.project.count(),
     prisma.experience.count(),

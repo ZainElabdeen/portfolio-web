@@ -1,9 +1,12 @@
+import { requireAdmin } from "@/lib/auth";
 import prisma from "@/prisma/client";
 import SkillForm from "./skill-form";
 import SkillItem from "./skill-item";
 import { Wrench, AlertCircle } from "lucide-react";
 
 const SkillsPage = async () => {
+  await requireAdmin();
+
   let skills: { id: string; title: string; order: number | null }[] = [];
   let error: string | null = null;
 

@@ -1,9 +1,13 @@
+import { denyUnlessAdmin } from "@/lib/auth";
 import { generateText } from "ai";
 import { getAIModel, type AIProviderKey } from "@/lib/ai-providers";
 import { buildSystemPrompt, buildUserPrompt } from "@/lib/ai-prompts";
 import { NextRequest } from "next/server";
 
 export async function POST(req: NextRequest) {
+  const denied = await denyUnlessAdmin();
+  if (denied) return denied;
+
   try {
     const body = await req.json();
     const jobDescription: string = body.jobDescription ?? body.prompt;
