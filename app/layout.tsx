@@ -2,25 +2,40 @@ import type { Metadata } from "next";
 import localFont from "next/font/local";
 
 import "./globals.css";
+import { profile } from "@/content/profile";
+import { siteUrl } from "@/lib/site";
+import { themeScript } from "@/lib/theme-script";
 import ThemeProvider from "@/providers/theme-provider";
-import ThemeControl from "@/components/theme-control";
 
 const geistSans = localFont({
   src: "./fonts/GeistVF.woff",
   variable: "--font-geist-sans",
   weight: "100 900",
+  // Only the dashboard uses this font, so public pages should not fetch it early.
+  preload: false,
 });
 
 const geistMono = localFont({
   src: "./fonts/GeistMonoVF.woff",
   variable: "--font-geist-mono",
   weight: "100 900",
+  // Only the dashboard uses this font, so public pages should not fetch it early.
+  preload: false,
 });
 
+const title = `${profile.name}, ${profile.role.toLowerCase()}`;
+
 export const metadata: Metadata = {
-  title: "Zainelabdeen Portfolio",
-  description:
-    "Zainelabdeen is a Full Stack Developer with 7 years of experience.",
+  metadataBase: new URL(siteUrl),
+  title: { default: title, template: `%s | ${profile.name}` },
+  description: profile.description,
+  openGraph: {
+    type: "website",
+    siteName: profile.name,
+    title,
+    description: profile.description,
+  },
+  twitter: { card: "summary_large_image" },
 };
 
 export default function RootLayout({
@@ -29,17 +44,14 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="!scroll-smooth">
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
       <body
-        className={`${geistSans.variable} ${geistMono.variable}  antialiased bg-gray-50 text-gray-950 relative dark:bg-gray-900 dark:text-gray-50 dark:text-opacity-90`}
+        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
-        <div className="bg-[#FBE2E3] absolute top-[-6rem] right-[11rem] h-[31.25rem] w-[31.25rem] -z-10 rounded-full filter blur-[10rem] sm:w-[68.75rem]"></div>
-        <div className="bg-[#DBD7FB] absolute top-[-1rem] -z-10 left-[-35rem] h-[31.25rem] w-[50rem] rounded-full blur-[10rem] sm:w-[68.75rem] md:left-[-33rem] lg:left-[-28rem] xl:left-[-15rem] 2xl:left-[-5rem] dark:bg-[#676394]"></div>
-
-        <ThemeProvider>
-          {children}
-          <ThemeControl />
-        </ThemeProvider>
+        <ThemeProvider>{children}</ThemeProvider>
       </body>
     </html>
   );

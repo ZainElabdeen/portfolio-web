@@ -1,5 +1,6 @@
 "use server";
 
+import { requireAdmin } from "@/lib/auth";
 import prisma from "@/prisma/client";
 import { revalidatePath } from "next/cache";
 
@@ -17,6 +18,8 @@ type TResume = {
 };
 
 export const createResume = async (data: TResume) => {
+  await requireAdmin();
+
   try {
     const resume = await prisma.resume.create({
       data: {
@@ -40,6 +43,8 @@ export const createResume = async (data: TResume) => {
 };
 
 export const getResumes = async () => {
+  await requireAdmin();
+
   try {
     return await prisma.resume.findMany({
       orderBy: { updatedAt: "desc" },
@@ -51,6 +56,8 @@ export const getResumes = async () => {
 };
 
 export const getResumeById = async (id: string) => {
+  await requireAdmin();
+
   try {
     const resume = await prisma.resume.findUnique({
       where: { id },
@@ -64,6 +71,8 @@ export const getResumeById = async (id: string) => {
 };
 
 export const updateResume = async (id: string, data: Partial<TResume>) => {
+  await requireAdmin();
+
   try {
     const updated = await prisma.resume.update({
       where: { id },
@@ -89,6 +98,8 @@ export const updateResume = async (id: string, data: Partial<TResume>) => {
 };
 
 export const deleteResume = async (id: string) => {
+  await requireAdmin();
+
   try {
     await prisma.resume.delete({ where: { id } });
     revalidatePath("/dashboard/resumes");

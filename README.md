@@ -1,227 +1,103 @@
-# Portfolio & Resume Builder
+# Portfolio and resume builder
 
-A personal portfolio management system and AI-powered resume builder — similar in concept to tools like **FlowCV**, **Reactive Resume**, and **Enhancv**, but self-hosted and fully under your own control.
+The source of [zainelabdeen.vercel.app](https://zainelabdeen.vercel.app), and of a private resume builder behind it with AI evaluation.
 
-Manage your professional profile, curate your work history, and generate tailored resumes for specific job postings — with AI evaluation that tells you exactly how well you match a role and what to improve.
+- **Public site**: static pages with my work and experience. Their text comes from typed files in `content/`. They stay up if the database, sign-in service or AI provider is down.
+- **Private dashboard**: on and off switches for the public content, a profile editor, a resume builder with a live A4 preview, and a job evaluator that compares a job description with my profile.
 
----
+## How it is kept safe
 
-## What It Does
+- One rule in `lib/auth.ts` decides who the admin is: a verified email that matches `ALLOWED_ADMIN_EMAIL`. If the variable is missing, everyone is refused.
+- Every server action, API route and dashboard page checks that rule itself. Server actions are public endpoints, so hiding the page is not enough.
+- `tests/access.test.ts` loads every action, route and dashboard page and calls each one as a signed-out visitor, as another user, and with an unverified admin email. A new one without a check fails the test run, and so does server code placed where the test would not load it.
 
-### Portfolio Management
+## Checks
 
-Maintain a single source of truth for your professional identity:
-
-- **Profile** — name, title, location, contact info, LinkedIn, GitHub, website, and a professional summary
-- **Experience** — work history with rich text descriptions, employment type, and date ranges
-- **Education** — degrees, institutions, and study periods
-- **Skills** — categorised skills with optional proficiency levels
-- **Projects** — portfolio projects with tags, live URLs, and GitHub links
-- **Media** — profile image and CV upload via Supabase Storage
-
-### Resume Builder
-
-Create multiple tailored resumes from your single profile:
-
-- Pick which experiences, educations, and skills to include per resume
-- Override personal details and summary text per resume without changing your profile
-- Add resume-only custom entries that don't affect your master profile
-- Live A4 preview with smart page-break logic — sections never orphan across pages
-- Download as PDF via browser print (A4, correct margins, light mode forced)
-- Multiple resumes for different roles, all maintained from one profile
-
-### AI Job Evaluator
-
-Paste a job description, choose an AI provider, and get back:
-
-- **Match percentage** — realistic score of how well your profile fits the role
-- **Strengths** — what you already bring that's relevant
-- **Gaps** — what's missing from your profile for this role
-- **Recommendations** — specific actions to improve your candidacy
-- **Suggested resume** — automatically selects the most relevant experiences, education, and skills from your profile and writes a tailored summary
-- **Suggested new skills** — skills to learn that would improve your fit
-
-The AI response is saved directly into the resume so you can revisit insights without re-running the evaluation.
-
----
-
-## Tech Stack
-
-| Layer | Technology |
-| --- | --- |
-| Framework | [Next.js 16](https://nextjs.org) (App Router, Server Actions) |
-| Language | TypeScript 5 |
-| UI | [shadcn/ui](https://ui.shadcn.com) + [Radix UI](https://www.radix-ui.com) + [Tailwind CSS v4](https://tailwindcss.com) |
-| Rich Text | [Tiptap](https://tiptap.dev) (bold, italic, underline, lists) |
-| Database | [MongoDB](https://www.mongodb.com) via [Prisma ORM](https://www.prisma.io) |
-| Auth | [Clerk](https://clerk.com) (restricted to a single admin email via `.env`) |
-| File Storage | [Supabase Storage](https://supabase.com/storage) (profile images, CV uploads) |
-| AI / LLM | [Vercel AI SDK](https://sdk.vercel.ai) with multi-provider support |
-| AI Providers | OpenAI GPT-4o · Anthropic Claude · Google Gemini (or via [OpenRouter](https://openrouter.ai)) |
-| Animation | [Framer Motion](https://www.framer.com/motion) |
-| Forms | [React Hook Form](https://react-hook-form.com) + [Zod](https://zod.dev) |
-| Dates | [date-fns](https://date-fns.org) |
-| Notifications | [Sonner](https://sonner.emilkowal.ski) |
-
----
-
-## Project Structure
-
-```text
-app/
-  page.tsx                     # Public portfolio landing page
-  dashboard/
-    profile/                   # Edit personal info, headline, links
-    experience/                # Manage work history
-    education/                 # Manage education entries
-    skills/                    # Manage skills
-    projects/                  # Manage portfolio projects
-    resumes/
-      [id]/                    # Resume editor + live A4 preview
-    job-evaluator/             # AI job fit analysis + resume generation
-
-actions/                       # Next.js Server Actions (CRUD + AI)
-lib/
-  ai-providers.ts              # OpenAI / Anthropic / Google / OpenRouter routing
-  ai-prompts.ts                # Structured prompts for job evaluation
-  validation.ts                # Zod schemas shared across client and server
-prisma/
-  schema.prisma                # MongoDB schema (single-user, flat models)
-components/
-  ui/                          # shadcn/ui component library
-  app-sidebar.tsx              # Dashboard navigation
-providers/
-  theme-provider.tsx           # Light / dark mode toggle
-```
-
----
-
-## Data Model
-
-All models are flat — no relational joins. A `Resume` stores arrays of IDs pointing to `Experience`, `Education`, and `Skill` records, plus a `content` JSON blob for per-resume overrides and cached AI evaluation results.
-
-```text
-Profile        — one record, your professional identity
-Experience[]   — work history entries (reused across resumes)
-Education[]    — education entries (reused across resumes)
-Skill[]        — skills (reused across resumes)
-Project[]      — portfolio projects (shown on public page)
-Resume[]       — each resume = selected IDs + content overrides + AI insights
-```
-
----
-
-## AI Setup
-
-The evaluator supports three providers. You only need one key to get started.
-
-Add your keys to `.env.local`:
-
-```env
-# OpenAI (direct) or OpenRouter (prefix: sk-or-)
-OPENAI_API_KEY=sk-...
-
-# Anthropic (direct)
-ANTHROPIC_API_KEY=sk-ant-...
-
-# Google Gemini (direct)
-GOOGLE_GENERATIVE_AI_API_KEY=AIza...
-```
-
-**OpenRouter** — if your `OPENAI_API_KEY` starts with `sk-or-`, all providers are automatically routed through [openrouter.ai](https://openrouter.ai), which lets you access GPT-4o-mini, Claude 3 Haiku, and Gemini 2.0 Flash with a single API key and pay-per-use pricing.
-
----
-
-## Getting Started
-
-### Prerequisites
-
-- Node.js 18+
-- MongoDB database (local or [Atlas](https://www.mongodb.com/atlas))
-- A Clerk account (for authentication)
-- At least one AI provider key
-
-### 1. Install dependencies
+Every pull request runs these, with placeholder keys and no database:
 
 ```bash
-npm install
+npx tsc --noEmit
+npx eslint .
+npm test
+npx next build
 ```
 
-### 2. Configure environment
+## Run it
+
+You need Node.js 22.12 or later. The checks run on Node 24.
 
 ```bash
-cp .env.example .env.local
-```
-
-Fill in `.env.local`:
-
-```env
-DATABASE_URL=mongodb+srv://...
-NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=pk_...
-CLERK_SECRET_KEY=sk_...
-NEXT_PUBLIC_SUPABASE_URL=https://...supabase.co
-NEXT_PUBLIC_SUPABASE_ANON_KEY=eyJ...
-OPENAI_API_KEY=sk-...
-ALLOWED_ADMIN_EMAIL=you@example.com
-```
-
-> `ALLOWED_ADMIN_EMAIL` locks the dashboard to your email only. Anyone else hitting `/dashboard` is redirected to the public portfolio page.
-
-### 3. Generate Prisma client
-
-```bash
-npx prisma generate
-```
-
-### 4. (Optional) Seed sample data
-
-```bash
-npm run db:seed
-```
-
-### 5. Run the development server
-
-```bash
+cp .env.example .env     # fill in at least DATABASE_URL
+npm install              # also generates the Prisma client
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) — the public portfolio page.
+Open [localhost:3000](http://localhost:3000) for the public site and [/dashboard](http://localhost:3000/dashboard) for the private part. The dashboard also needs the Clerk keys and `ALLOWED_ADMIN_EMAIL`. `.env.example` explains each variable.
 
-Open [http://localhost:3000/dashboard](http://localhost:3000/dashboard) — the admin dashboard.
+`npm run db:seed` **deletes every table** before adding sample data, so it refuses to run unless `ALLOW_SEED_WIPE=yes` is set.
 
----
+## Switch the design
 
-## Resume PDF Export
+The site has two designs. They share the same content, except the intro and About text, which v1 takes from `content/classic.ts`. `/` shows the default one, `/v1` and `/v2` always show that design, and visitors can switch with the palette button. Two environment variables control this. Redeploy after changing them.
 
-The resume editor includes a live A4 preview at 82% scale. To download as PDF:
+| Variable | Values | When empty |
+| --- | --- | --- |
+| `DEFAULT_DESIGN` | `v1` or `v2` | `v1` |
+| `SHOW_DESIGN_SWITCH` | `true` or `false` | `true` |
 
-1. Click **Download PDF** in the editor toolbar
-2. In the browser print dialog, select **Save as PDF**
-3. Set paper size to **A4**, margins to **None** (margins are handled by the app)
+With the button off, `/v1` and `/v2` still open directly.
 
-The print stylesheet forces light mode, correct A4 dimensions (794 × 1123 px at 96 dpi), and hides all dashboard UI (sidebar, header, theme toggle).
+## Show and hide content
 
----
+**Dashboard → Public site** turns sections, projects, roles, skill groups and certificates on and off, in both designs. A hidden project also loses its case study page and its sitemap entry.
 
-## Deployment
+- Pages stay static. A change rebuilds them, with no deploy. They also refresh once an hour.
+- If the database goes down, the running site keeps its last pages, so hidden content stays hidden.
+- If a **deploy** happens while the database is down, everything is shown until the database is back and the pages refresh.
+- Hiding is not secrecy: the text is still in this public repository. Delete it from `content/` if it must not be read.
 
-The easiest way to deploy is [Vercel](https://vercel.com):
+## Next.js features used
 
-```bash
-vercel --prod
+| Feature | Where |
+| --- | --- |
+| App Router, layouts and route groups | `app/` |
+| Static generation (SSG) with `generateStaticParams` | Home, `/v1`, `/v2`, `/work/[slug]` |
+| Incremental static regeneration, by tag and hourly | `lib/site-content.ts`, `actions/site.action.ts` |
+| Server Components, with Client Components only for interaction | `components/` |
+| Server Actions | `actions/`, for every dashboard change |
+| Route Handlers | `app/api/` |
+| Proxy | `proxy.ts`, sends signed-out visitors away from the dashboard |
+| Metadata, sitemap, robots and generated share images | `app/` |
+| `next/image` and `next/font` | Public pages |
+
+## Where things are
+
+```text
+content/            Public site text: headline, experience, skills, projects
+app/(site)/         Public pages: home, /v1, /v2 and /work/[slug] case studies
+app/dashboard/      Private pages: profile, resumes, job evaluator
+app/api/ai/         Job evaluator endpoint
+actions/            Server actions used by the dashboard
+app/api/keep-alive/ Daily database query, so a free Atlas cluster is not paused
+components/classic/ Public site, design v1
+components/site/    Public site, design v2
+components/ui/      shadcn/ui components used by the dashboard
+lib/                Admin check, validation, AI providers and prompts
+prisma/             MongoDB schema and seed
+tests/              Content and access tests
+proxy.ts            Sends signed-out visitors away from /dashboard
 ```
 
-Set all environment variables from `.env.local` in your Vercel project settings. The `postinstall` script runs `prisma generate` automatically on every deploy.
+To change public text, edit `content/` and deploy. **Public site** in the dashboard only shows and hides it. The other dashboard pages feed the resume builder and job evaluator, not the public pages.
 
----
+## Built with
 
-## Similar Projects
+Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4, shadcn/ui, Prisma with MongoDB, Clerk, Supabase Storage, Vercel AI SDK (OpenAI, Anthropic, Google or OpenRouter), Framer Motion, Tiptap, React Hook Form, Zod and Vitest.
 
-| Project | Difference |
-| --- | --- |
-| [FlowCV](https://flowcv.com) | Cloud SaaS, not self-hosted, no AI evaluator |
-| [Reactive Resume](https://rxresu.me) | Open source, no AI job matching |
-| [Enhancv](https://enhancv.com) | Paid SaaS, AI-assisted but no profile CMS |
-| [Resume.io](https://resume.io) | Paid SaaS, template-focused |
+## Saving a resume as PDF
 
-This project gives you the full pipeline: **profile CMS → resume builder → AI job evaluator → tailored PDF** — all in one self-hosted app with your own AI keys.
+Use **Download PDF** in the resume editor, then choose **Save as PDF**, paper size **A4** and margins **None** in the print window. The app sets the margins itself.
+
+## Licence
+
+The source is available to read. No licence is granted for reuse.

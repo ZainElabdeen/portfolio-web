@@ -1,10 +1,13 @@
 "use server";
 
+import { requireAdmin } from "@/lib/auth";
 import prisma from "@/prisma/client";
 import { educationSchema, TEducation } from "@/lib/validation";
 import { revalidatePath } from "next/cache";
 
 export const getEducations = async () => {
+  await requireAdmin();
+
   try {
     const educations = await prisma.education.findMany({
       orderBy: [{ current: "desc" }, { startDate: "desc" }],
@@ -17,6 +20,8 @@ export const getEducations = async () => {
 };
 
 export const createEducation = async (data: TEducation) => {
+  await requireAdmin();
+
   const parsed = educationSchema.safeParse(data);
   if (!parsed.success) {
     return { success: false, error: parsed.error.message };
@@ -44,6 +49,8 @@ export const createEducation = async (data: TEducation) => {
 };
 
 export const updateEducation = async (id: string, data: TEducation) => {
+  await requireAdmin();
+
   const parsed = educationSchema.safeParse(data);
   if (!parsed.success) {
     return { success: false, error: parsed.error.message };
@@ -72,6 +79,8 @@ export const updateEducation = async (id: string, data: TEducation) => {
 };
 
 export const deleteEducation = async (id: string) => {
+  await requireAdmin();
+
   try {
     await prisma.education.delete({ where: { id } });
     revalidatePath("/");

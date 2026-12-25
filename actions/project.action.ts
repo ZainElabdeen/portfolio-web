@@ -1,5 +1,6 @@
 "use server";
 
+import { requireAdmin } from "@/lib/auth";
 import prisma from "@/prisma/client";
 import { revalidatePath } from "next/cache";
 import { projectSchema, TProject } from "@/lib/validation";
@@ -7,6 +8,8 @@ import { projectSchema, TProject } from "@/lib/validation";
 type ActionResult = { success: true } | { success: false; error: string };
 
 export const getProjects = async () => {
+  await requireAdmin();
+
   try {
     const projects = await prisma.project.findMany({
       orderBy: [{ order: "asc" }, { createdAt: "desc" }],
@@ -19,6 +22,8 @@ export const getProjects = async () => {
 };
 
 export const createProject = async (data: TProject): Promise<ActionResult> => {
+  await requireAdmin();
+
   const parsed = projectSchema.safeParse(data);
   if (!parsed.success) {
     return { success: false, error: parsed.error.message };
@@ -50,6 +55,8 @@ export const updateProject = async (
   id: string,
   data: TProject
 ): Promise<ActionResult> => {
+  await requireAdmin();
+
   const parsed = projectSchema.safeParse(data);
   if (!parsed.success) {
     return { success: false, error: parsed.error.message };
@@ -79,6 +86,8 @@ export const updateProject = async (
 };
 
 export const deleteProject = async (id: string): Promise<ActionResult> => {
+  await requireAdmin();
+
   try {
     await prisma.project.delete({
       where: { id },

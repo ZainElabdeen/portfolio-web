@@ -127,6 +127,16 @@ model Project {
 }
 
 //////////////////////////////////////
+// PUBLIC SITE - WHAT IS TURNED OFF
+//////////////////////////////////////
+
+/// One row per hidden part of the public site. No row means it is shown.
+model HiddenContent {
+  key      String   @id @map("_id") // e.g. "project:nilefast", see lib/visibility.ts
+  hiddenAt DateTime @default(now())
+}
+
+//////////////////////////////////////
 // RESUME - REFERENCES IDS ONLY
 //////////////////////////////////////
 

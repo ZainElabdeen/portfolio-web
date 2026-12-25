@@ -135,7 +135,7 @@ export default function ResumePreview(props: ResumePreviewProps) {
   useEffect(() => {
     passRef.current = 0;
     recalc();
-  }, [personal, summary, experiences, educations, skills, themeColor]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [personal, summary, experiences, educations, skills, themeColor]);
 
   // Pass 2 — once after spacers are applied (cascading shifts)
   useEffect(() => {

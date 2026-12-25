@@ -1,7 +1,7 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { Trash2, Loader2, MoreVertical } from "lucide-react";
+import { Trash2, MoreVertical } from "lucide-react";
 import { useState } from "react";
 import { deleteResume } from "@/actions/resume.action";
 import {

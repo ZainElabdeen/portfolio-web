@@ -1,7 +1,7 @@
-import { getResumes, createResume } from "@/actions/resume.action";
+import { getResumes } from "@/actions/resume.action";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { Plus, FileText, Download, Edit, Trash2 } from "lucide-react";
+import { FileText, Edit } from "lucide-react";
 import Link from "next/link";
 import { format } from "date-fns";
 import CreateResumeButton from "@/components/resume/create-resume-button"; // We'll make this component
@@ -21,7 +21,7 @@ export default async function ResumesPage() {
             </div>
 
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                {resumes.map((resume: any) => (
+                {resumes.map((resume) => (
                     <Card key={resume.id} className="flex flex-col justify-between">
                         <CardHeader>
                             <CardTitle className="flex items-center justify-between">

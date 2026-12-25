@@ -1,14 +1,10 @@
 "use client";
 
-import React, { useEffect, useState, createContext, useContext } from "react";
+import React, { createContext, useContext, useSyncExternalStore } from "react";
 
-import { getItem, setItem } from "@/lib/local-storage";
+import { setItem } from "@/lib/local-storage";
 
 type Theme = "light" | "dark";
-
-type ThemeProviderProps = {
-  children: React.ReactNode;
-};
 
 type ThemeType = {
   theme: Theme;
@@ -17,46 +13,36 @@ type ThemeType = {
 
 const ThemeContext = createContext<ThemeType | null>(null);
 
-export default function ThemeProvider({ children }: ThemeProviderProps) {
-  const [theme, setTheme] = useState<Theme>("light");
+// The class on <html> is the single source of truth, so nested providers always agree.
+function subscribe(onChange: () => void) {
+  const observer = new MutationObserver(onChange);
+  observer.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ["class"],
+  });
+  return () => observer.disconnect();
+}
+
+const getSnapshot = (): Theme =>
+  document.documentElement.classList.contains("dark") ? "dark" : "light";
+
+const getServerSnapshot = (): Theme => "light";
+
+export default function ThemeProvider({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  const theme = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 
   const toggleTheme = () => {
-    if (theme === "light") {
-      setTheme("dark");
-      setItem("theme", "dark");
-      document.documentElement.classList.add("dark");
-    } else {
-      setTheme("light");
-      setItem("theme", "light");
-      document.documentElement.classList.remove("dark");
-    }
+    const next = theme === "light" ? "dark" : "light";
+    setItem("theme", next);
+    document.documentElement.classList.toggle("dark", next === "dark");
   };
 
-  useEffect(() => {
-    if (typeof window === "undefined") {
-      return; // Avoid running in SSR
-    }
-    const localTheme = getItem<string>("theme") as Theme | null;
-
-    if (localTheme) {
-      setTheme(localTheme);
-
-      if (localTheme === "dark") {
-        document.documentElement.classList.add("dark");
-      }
-    } else if (window.matchMedia("(prefers-color-scheme: dark)").matches) {
-      setTheme("dark");
-      document.documentElement.classList.add("dark");
-    }
-  }, []);
-
   return (
-    <ThemeContext.Provider
-      value={{
-        theme,
-        toggleTheme,
-      }}
-    >
+    <ThemeContext.Provider value={{ theme, toggleTheme }}>
       {children}
     </ThemeContext.Provider>
   );

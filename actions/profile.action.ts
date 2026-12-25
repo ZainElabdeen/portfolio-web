@@ -1,21 +1,13 @@
 "use server";
 
+import { requireAdmin } from "@/lib/auth";
 import prisma from "@/prisma/client";
 import { revalidatePath } from "next/cache";
 import { profileSchema, TProfile } from "@/lib/validation";
 
-// Public getter for main page (no auth required)
-export const getPublicProfile = async () => {
-  try {
-    const profile = await prisma.profile.findFirst();
-    return profile;
-  } catch (error) {
-    console.error("Failed to fetch profile:", error);
-    return null;
-  }
-};
-
 export const getUserProfile = async () => {
+  await requireAdmin();
+
   try {
     const profile = await prisma.profile.findFirst();
     return profile;
@@ -26,6 +18,8 @@ export const getUserProfile = async () => {
 };
 
 export const createUserProfile = async (data: TProfile) => {
+  await requireAdmin();
+
   const parsed = profileSchema.safeParse(data);
   if (!parsed.success) {
     return { success: false, error: parsed.error.message };
@@ -60,6 +54,8 @@ export const createUserProfile = async (data: TProfile) => {
 };
 
 export const updateUserProfile = async (id: string, data: TProfile) => {
+  await requireAdmin();
+
   const parsed = profileSchema.safeParse(data);
   if (!parsed.success) {
     return { success: false, error: parsed.error.message };

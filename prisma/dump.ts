@@ -5,7 +5,7 @@ import { resolve } from "path";
 const prisma = new PrismaClient();
 
 async function main() {
-  const [profile, experience, education, skill, project, resume] =
+  const [profile, experience, education, skill, project, resume, hiddenContent] =
     await Promise.all([
       prisma.profile.findMany(),
       prisma.experience.findMany({ orderBy: { order: "asc" } }),
@@ -13,9 +13,10 @@ async function main() {
       prisma.skill.findMany({ orderBy: { order: "asc" } }),
       prisma.project.findMany({ orderBy: { order: "asc" } }),
       prisma.resume.findMany(),
+      prisma.hiddenContent.findMany(),
     ]);
 
-  const data = { profile, experience, education, skill, project, resume };
+  const data = { profile, experience, education, skill, project, resume, hiddenContent };
   const date = new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-");
   const outPath = resolve(__dirname, `../backup/backup-${date}.json`);
 

@@ -27,10 +27,13 @@ interface TagsInputProps {
 
 const TagsInput = ({ initialValue, onChange }: TagsInputProps) => {
   const [inputValue, setInputValue] = useState(initialValue);
+  const [savedValue, setSavedValue] = useState(initialValue);
 
-  useEffect(() => {
+  // The form changed the value (reset, another project, tidied tags), so show it.
+  if (savedValue !== initialValue) {
+    setSavedValue(initialValue);
     setInputValue(initialValue);
-  }, [initialValue]);
+  }
 
   return (
     <Input

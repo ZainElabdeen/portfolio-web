@@ -1,4 +1,4 @@
-import { Briefcase, Layers, Star, FileText, GraduationCap, User, Bot } from "lucide-react";
+import { Briefcase, Eye, Layers, Star, FileText, GraduationCap, User, Bot } from "lucide-react";
 import Link from "next/link";
 
 import {
@@ -13,6 +13,11 @@ import {
 } from "@/components/ui/sidebar";
 
 const items = [
+  {
+    title: "Public site",
+    url: "/dashboard/site",
+    icon: Eye,
+  },
   {
     title: "Profile",
     url: "/dashboard/profile",
