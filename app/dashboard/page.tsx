@@ -7,10 +7,11 @@ import prisma from "@/prisma/client";
 export default async function Page() {
   await requireAdmin();
 
-  const [projectsCount, experiencesCount, skillsCount] = await Promise.all([
+  const [projectsCount, experiencesCount, skillsCount, resumesCount] = await Promise.all([
     prisma.project.count(),
     prisma.experience.count(),
     prisma.skill.count(),
+    prisma.resume.count(),
   ]);
 
   const stats = [
@@ -37,7 +38,7 @@ export default async function Page() {
     },
     {
       title: "Resumes",
-      count: 0,
+      count: resumesCount,
       icon: FileText,
       href: "/dashboard/resumes",
       description: "Generated CVs",

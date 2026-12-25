@@ -224,6 +224,7 @@ export default function ResumeEditor({ resume, profile }: ResumeEditorProps) {
         educationIds:  selectedEduIds,
         skillIds:      selectedSkillIds,
         content: {
+          ...savedContent,
           personal,
           summary,
           customExperiences,
