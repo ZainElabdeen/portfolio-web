@@ -1,8 +1,9 @@
 "use client";
 
 import React, { useState, createContext, useContext } from "react";
+import { MotionConfig } from "framer-motion";
 
-import { SectionName } from "@/lib/type";
+import type { SectionName } from "@/components/classic/sections";
 
 type ActiveSectionProviderProps = {
   children: React.ReactNode;
@@ -32,7 +33,7 @@ export default function ActiveSectionProvider({
         setTimeOfLastClick,
       }}
     >
-      {children}
+      <MotionConfig reducedMotion="user">{children}</MotionConfig>
     </ActiveSection.Provider>
   );
 }

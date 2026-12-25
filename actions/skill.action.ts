@@ -1,10 +1,13 @@
 "use server";
 
+import { requireAdmin } from "@/lib/auth";
 import { TSkill } from "@/lib/validation";
 import prisma from "@/prisma/client";
 import { revalidatePath } from "next/cache";
 
 export const getSkills = async () => {
+  await requireAdmin();
+
   try {
     const skills = await prisma.skill.findMany({
       orderBy: { order: "asc" },
@@ -17,6 +20,8 @@ export const getSkills = async () => {
 };
 
 export const createSkill = async (formData: TSkill) => {
+  await requireAdmin();
+
   try {
     await prisma.skill.create({ 
       data: formData
@@ -32,6 +37,8 @@ export const createSkill = async (formData: TSkill) => {
 };
 
 export const createSkillsBulk = async (skills: string[]) => {
+  await requireAdmin();
+
   try {
     // Filter out duplicates and get existing skills
     const existingSkills = await prisma.skill.findMany({
@@ -66,6 +73,8 @@ export const createSkillsBulk = async (skills: string[]) => {
 };
 
 export const updateSkill = async (id: string, title: string) => {
+  await requireAdmin();
+
   try {
     await prisma.skill.update({ where: { id }, data: { title } });
     revalidatePath("/");
@@ -79,6 +88,8 @@ export const updateSkill = async (id: string, title: string) => {
 };
 
 export const deleteSkill = async (id: string) => {
+  await requireAdmin();
+
   try {
     await prisma.skill.delete({ where: { id } });
     revalidatePath("/");

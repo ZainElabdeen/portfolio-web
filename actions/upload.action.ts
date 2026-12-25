@@ -1,6 +1,7 @@
 "use server";
 
-import { supabaseAdmin, IMAGES_BUCKET } from "@/lib/supabase";
+import { requireAdmin } from "@/lib/auth";
+import { getSupabaseAdmin, IMAGES_BUCKET } from "@/lib/supabase";
 
 export interface UploadResult {
   success: boolean;
@@ -9,6 +10,8 @@ export interface UploadResult {
 }
 
 export async function uploadImage(formData: FormData): Promise<UploadResult> {
+  await requireAdmin();
+
   try {
     const file = formData.get("file") as File;
 
@@ -47,7 +50,7 @@ export async function uploadImage(formData: FormData): Promise<UploadResult> {
     const buffer = new Uint8Array(arrayBuffer);
 
     // Upload to Supabase Storage using admin client (bypasses RLS)
-    const { error: uploadError } = await supabaseAdmin.storage
+    const { error: uploadError } = await getSupabaseAdmin().storage
       .from(IMAGES_BUCKET)
       .upload(fileName, buffer, {
         contentType: file.type,
@@ -60,7 +63,7 @@ export async function uploadImage(formData: FormData): Promise<UploadResult> {
     }
 
     // Get public URL
-    const { data: urlData } = supabaseAdmin.storage
+    const { data: urlData } = getSupabaseAdmin().storage
       .from(IMAGES_BUCKET)
       .getPublicUrl(fileName);
 
@@ -74,12 +77,14 @@ export async function uploadImage(formData: FormData): Promise<UploadResult> {
 export async function deleteImage(
   url: string,
 ): Promise<{ success: boolean; error?: string }> {
+  await requireAdmin();
+
   try {
     // Extract filename from URL
     const urlParts = url.split("/");
     const fileName = urlParts[urlParts.length - 1];
 
-    const { error } = await supabaseAdmin.storage
+    const { error } = await getSupabaseAdmin().storage
       .from(IMAGES_BUCKET)
       .remove([fileName]);
 
